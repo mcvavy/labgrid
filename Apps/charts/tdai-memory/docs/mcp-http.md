@@ -7,13 +7,12 @@ Same tools as host `tdai-mcp` + `tdai-knowledge-mcp`.
 
 | URL | Tools |
 |-----|--------|
-| `https://memory-proxy.labgrid.net/tdai/memory` | `tdai_recall`, `tdai_capture`, skills, L0–L3 writes, … |
-| `https://memory-proxy.labgrid.net/tdai/knowledge` | `knowledge_assets`, `wiki_*`, `code_*` |
-| `https://memory-mcp.labgrid.net/tdai/memory` | same (needs NPM proxy-host → `http://192.168.1.205:80`, Force SSL off) |
-| `https://memory-mcp.labgrid.net/tdai/knowledge` | same |
+| `https://memory-mcp.labgrid.net/tdai/memory` | `tdai_recall`, `tdai_capture`, skills, L0–L3 writes, … |
+| `https://memory-mcp.labgrid.net/tdai/knowledge` | `knowledge_assets`, `wiki_*`, `code_*` |
+| `https://memory-proxy.labgrid.net/tdai/memory` | same (fallback on existing proxy host) |
+| `https://memory-proxy.labgrid.net/tdai/knowledge` | same |
 
-Prefer **memory-proxy** URLs until NPM has a host for `memory-mcp.labgrid.net`
-(Cloudflare DNS already points there; origin 107.x returns 404 without NPM).
+Public edge is **Zoraxy** (not NPM). `memory-mcp.labgrid.net` is the preferred host.
 
 Auth (required): `Authorization: Bearer <tdai-gateway-api-key>`  
 (same value as Core Layer-1 / `TDAI_GATEWAY_BEARER`).
@@ -25,11 +24,11 @@ Health (no auth): pod `/health` only (not routed publicly by default).
 1. Open Grok Bot → **Connect apps** / custom MCP connector.
 2. Add **Streamable HTTP** (or “HTTP MCP”) server:
    - Name: `tdai-memory`
-   - URL: `https://memory-proxy.labgrid.net/tdai/memory`
+   - URL: `https://memory-mcp.labgrid.net/tdai/memory`
    - Headers: `Authorization: Bearer <gateway-api-key>`
 3. Add second connector:
    - Name: `tdai-knowledge`
-   - URL: `https://memory-proxy.labgrid.net/tdai/knowledge`
+   - URL: `https://memory-mcp.labgrid.net/tdai/knowledge`
    - Same Bearer header.
 4. Confirm tools appear (`tdai_recall`, `knowledge_assets`, …).
 

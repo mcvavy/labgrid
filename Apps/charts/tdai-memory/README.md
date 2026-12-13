@@ -14,8 +14,8 @@ namespace `tdai-memory-system`.
 | `memory.labgrid.net` | Memory Core | 8420 |
 | `memory-hub.labgrid.net` | Hub Panel | 8125 |
 | `memory-ks.labgrid.net` | Hub Knowledge | 8424 |
-| `memory-proxy.labgrid.net` | Memory Proxy + Streamable HTTP MCP | 8096; MCP at `/tdai/memory`, `/tdai/knowledge` |
-| `memory-mcp.labgrid.net` | Streamable HTTP MCP (dedicated) | 8080 (`/tdai/*`) — add NPM host → VIP `:80` |
+| `memory-proxy.labgrid.net` | Memory Proxy (+ MCP fallback `/tdai/*`) | 8096 |
+| `memory-mcp.labgrid.net` | Streamable HTTP MCP | 8080 (`/tdai/memory`, `/tdai/knowledge`) via Zoraxy |
 
 TLS uses Gateway wildcard `labgrid-wildcard-tls` (no per-app cert). Parent Gateway:
 `labgrid-gateway` in `nginx-gateway`, sections `http` + `https`.
@@ -23,8 +23,8 @@ TLS uses Gateway wildcard `labgrid-wildcard-tls` (no per-app cert). Parent Gatew
 ## DNS / edge
 
 Point DNS A/CNAME for `memory`, `memory-hub`, `memory-ks`, `memory-proxy`, and **`memory-mcp`** at
-Gateway VIP **`192.168.1.205`**, or NPM-forward to `http://192.168.1.205:80`
-(Force SSL off / Cloudflare Full — same pattern as Forgejo).
+Gateway VIP **`192.168.1.205`**, or Zoraxy-forward to `http://192.168.1.205:80`
+(Cloudflare Full — same pattern as other `*.labgrid.net` apps). Edge is **Zoraxy** (NPM retired).
 
 ## Azure Key Vault (before first sync)
 
