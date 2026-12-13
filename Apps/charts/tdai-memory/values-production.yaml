@@ -73,6 +73,11 @@ mcpHttp:
   httpRoute:
     hostnames:
       - memory-mcp.labgrid.net
+      - memory-proxy.labgrid.net
+  memory:
+    path: /tdai/memory
+  knowledge:
+    path: /tdai/knowledge
   resources:
     requests:
       cpu: 50m

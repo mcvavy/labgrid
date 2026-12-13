@@ -15,7 +15,8 @@ namespace `tdai-memory-system`.
 | `memory-hub.labgrid.net` | Hub Panel | 8125 |
 | `memory-ks.labgrid.net` | Hub Knowledge | 8424 |
 | `memory-proxy.labgrid.net` | Memory Proxy | 8096 |
-| `memory-mcp.labgrid.net` | Streamable HTTP MCP | 8080 (`/memory`, `/knowledge`) |
+| `memory-mcp.labgrid.net` | Streamable HTTP MCP | 8080 (`/tdai/memory`, `/tdai/knowledge`) — needs NPM host |
+| `memory-proxy.labgrid.net` | also serves MCP | `/tdai/memory`, `/tdai/knowledge` (ready now) |
 
 TLS uses Gateway wildcard `labgrid-wildcard-tls` (no per-app cert). Parent Gateway:
 `labgrid-gateway` in `nginx-gateway`, sections `http` + `https`.

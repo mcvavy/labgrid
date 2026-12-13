@@ -136,11 +136,14 @@ mcpHttp:
   httpRoute:
     enabled: true
     hostnames:
+      # Preferred once NPM proxy-host exists for this name (CF → origin 107.x).
       - memory-mcp.labgrid.net
+      # Works today via existing NPM host for memory-proxy (same Gateway backend).
+      - memory-proxy.labgrid.net
   memory:
-    path: /memory
+    path: /tdai/memory
   knowledge:
-    path: /knowledge
+    path: /tdai/knowledge
   serviceId: default
   teamId: team-ycmv3vdtyr
   agentId: agt-ycm46tmn2k
