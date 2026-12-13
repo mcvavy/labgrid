@@ -1,0 +1,36 @@
+{{- if and .Values.mcpHttp.enabled .Values.mcpHttp.httpRoute.enabled }}
+{{- $g := .Values.gateway }}
+{{- $sectionNames := default (list "http" "https") $g.sectionNames }}
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: {{ include "tdai-memory.mcpHttp.fullname" . }}
+  labels:
+    {{- include "tdai-memory.mcpHttp.labels" . | nindent 4 }}
+spec:
+  parentRefs:
+{{- range $sectionNames }}
+    - name: {{ $g.name | quote }}
+      namespace: {{ $g.namespace | quote }}
+      sectionName: {{ . | quote }}
+{{- end }}
+  hostnames:
+{{- range .Values.mcpHttp.httpRoute.hostnames }}
+    - {{ . | quote }}
+{{- end }}
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: {{ .Values.mcpHttp.memory.path | quote }}
+      backendRefs:
+        - name: {{ printf "%s-memory" (include "tdai-memory.mcpHttp.fullname" .) | quote }}
+          port: {{ .Values.mcpHttp.service.port }}
+    - matches:
+        - path:
+            type: PathPrefix
+            value: {{ .Values.mcpHttp.knowledge.path | quote }}
+      backendRefs:
+        - name: {{ printf "%s-knowledge" (include "tdai-memory.mcpHttp.fullname" .) | quote }}
+          port: {{ .Values.mcpHttp.service.port }}
+{{- end }}

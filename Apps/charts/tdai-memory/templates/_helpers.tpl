@@ -51,6 +51,10 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 {{- printf "%s-proxy" (include "tdai-memory.fullname" .) }}
 {{- end }}
 
+{{- define "tdai-memory.mcpHttp.fullname" -}}
+{{- printf "%s-mcp-http" (include "tdai-memory.fullname" .) }}
+{{- end }}
+
 {{- define "tdai-memory.core.labels" -}}
 {{ include "tdai-memory.labels" . }}
 app.kubernetes.io/component: core
@@ -66,6 +70,21 @@ app.kubernetes.io/component: hub
 app.kubernetes.io/component: proxy
 {{- end }}
 
+{{- define "tdai-memory.mcpHttp.labels" -}}
+{{ include "tdai-memory.labels" . }}
+app.kubernetes.io/component: mcp-http
+{{- end }}
+
+{{- define "tdai-memory.mcpHttp.memory.labels" -}}
+{{ include "tdai-memory.mcpHttp.labels" . }}
+app.kubernetes.io/mcp-role: memory
+{{- end }}
+
+{{- define "tdai-memory.mcpHttp.knowledge.labels" -}}
+{{ include "tdai-memory.mcpHttp.labels" . }}
+app.kubernetes.io/mcp-role: knowledge
+{{- end }}
+
 {{- define "tdai-memory.core.selectorLabels" -}}
 {{ include "tdai-memory.selectorLabels" . }}
 app.kubernetes.io/component: core
@@ -79,6 +98,18 @@ app.kubernetes.io/component: hub
 {{- define "tdai-memory.proxy.selectorLabels" -}}
 {{ include "tdai-memory.selectorLabels" . }}
 app.kubernetes.io/component: proxy
+{{- end }}
+
+{{- define "tdai-memory.mcpHttp.memory.selectorLabels" -}}
+{{ include "tdai-memory.selectorLabels" . }}
+app.kubernetes.io/component: mcp-http
+app.kubernetes.io/mcp-role: memory
+{{- end }}
+
+{{- define "tdai-memory.mcpHttp.knowledge.selectorLabels" -}}
+{{ include "tdai-memory.selectorLabels" . }}
+app.kubernetes.io/component: mcp-http
+app.kubernetes.io/mcp-role: knowledge
 {{- end }}
 
 {{- define "tdai-memory.secrets.name" -}}

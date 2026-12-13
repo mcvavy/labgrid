@@ -15,13 +15,14 @@ namespace `tdai-memory-system`.
 | `memory-hub.labgrid.net` | Hub Panel | 8125 |
 | `memory-ks.labgrid.net` | Hub Knowledge | 8424 |
 | `memory-proxy.labgrid.net` | Memory Proxy | 8096 |
+| `memory-mcp.labgrid.net` | Streamable HTTP MCP | 8080 (`/memory`, `/knowledge`) |
 
 TLS uses Gateway wildcard `labgrid-wildcard-tls` (no per-app cert). Parent Gateway:
 `labgrid-gateway` in `nginx-gateway`, sections `http` + `https`.
 
 ## DNS / edge
 
-Point DNS A/CNAME for `memory`, `memory-hub`, `memory-ks`, and **`memory-proxy`** at
+Point DNS A/CNAME for `memory`, `memory-hub`, `memory-ks`, `memory-proxy`, and **`memory-mcp`** at
 Gateway VIP **`192.168.1.205`**, or NPM-forward to `http://192.168.1.205:80`
 (Force SSL off / Cloudflare Full — same pattern as Forgejo).
 
@@ -79,10 +80,14 @@ Stock `1.0.4` still lacks authenticated create — Labgrid uses a thin GHCR over
 | Core | `ghcr.io/mcvavy/labgrid-tdai-memory-core:scenario-upsert-20261213` | Overlay on Core **1.0.4** (product v2.0.4) — L2 create via upsert |
 | Hub | `agentmemory/memory-hub:1.0.4` | Lockstep with Core 1.0.4 |
 | Proxy | `agentmemory/memory-proxy:1.0.4` | Hermes injection path |
+| MCP HTTP | `ghcr.io/mcvavy/labgrid-tdai-mcp-http:1.0.1` | Streamable HTTP for Grok Bot (`memory-mcp.labgrid.net`) |
 
 Chart defaults in `values.yaml` stay on Docker Hub `agentmemory/memory-core:1.0.4` /
 `memory-hub:1.0.4` / `memory-proxy:1.0.4`. There are **no** `imagePullSecrets` on Core —
-the GHCR package must remain **public**.
+the GHCR package must remain **public**. MCP HTTP image is private GHCR; namespace SA
+`default` uses `ghcr-mcvavy` pull secret (or publish the package public like Core).
+
+Grok Bot connector steps: [`docs/mcp-http.md`](docs/mcp-http.md).
 
 ### Overlay build / republish
 

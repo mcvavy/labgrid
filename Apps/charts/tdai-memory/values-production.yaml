@@ -64,6 +64,22 @@ proxy:
     limits:
       memory: 1536Mi
 
+mcpHttp:
+  enabled: true
+  image:
+    repository: ghcr.io/mcvavy/labgrid-tdai-mcp-http
+    tag: "1.0.1"
+    pullPolicy: IfNotPresent
+  httpRoute:
+    hostnames:
+      - memory-mcp.labgrid.net
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 512Mi
+
 llm:
   mode: custom
   protocol: openai

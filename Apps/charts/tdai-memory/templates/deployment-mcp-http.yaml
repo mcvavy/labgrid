@@ -1,0 +1,179 @@
+{{- if .Values.mcpHttp.enabled }}
+{{- $coreUrl := printf "http://%s:%v" (include "tdai-memory.core.fullname" .) .Values.core.service.port }}
+{{- $ksUrl := printf "http://%s-knowledge:%v" (include "tdai-memory.hub.fullname" .) .Values.hub.knowledge.service.port }}
+{{- $image := printf "%s:%s" .Values.mcpHttp.image.repository .Values.mcpHttp.image.tag }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "tdai-memory.mcpHttp.fullname" . }}-memory
+  labels:
+    {{- include "tdai-memory.mcpHttp.memory.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.mcpHttp.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "tdai-memory.mcpHttp.memory.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "tdai-memory.mcpHttp.memory.selectorLabels" . | nindent 8 }}
+    spec:
+      {{- with .Values.podSecurityContext }}
+      securityContext:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: tdai-mcp-memory
+          image: {{ $image | quote }}
+          imagePullPolicy: {{ .Values.mcpHttp.image.pullPolicy }}
+          {{- with .Values.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          env:
+            - name: MCP_ROLE
+              value: memory
+            - name: PORT
+              value: {{ .Values.mcpHttp.service.port | quote }}
+            - name: MCP_HTTP_PATH
+              value: {{ .Values.mcpHttp.memory.path | quote }}
+            - name: TDAI_GATEWAY_URL
+              value: {{ $coreUrl | quote }}
+            - name: TDAI_SERVICE_ID
+              value: {{ .Values.mcpHttp.serviceId | quote }}
+            - name: TDAI_TEAM_ID
+              value: {{ .Values.mcpHttp.teamId | quote }}
+            - name: TDAI_AGENT_ID
+              value: {{ .Values.mcpHttp.agentId | quote }}
+            - name: TDAI_USER_ID
+              value: {{ .Values.mcpHttp.userId | quote }}
+            - name: TDAI_GATEWAY_BEARER
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "tdai-memory.secrets.name" . }}
+                  key: gateway-api-key
+            - name: MCP_HTTP_BEARER
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "tdai-memory.secrets.name" . }}
+                  key: gateway-api-key
+            - name: TDAI_ENV_FILE
+              value: /dev/null
+          ports:
+            - name: http
+              containerPort: {{ .Values.mcpHttp.service.port }}
+              protocol: TCP
+          {{- with .Values.mcpHttp.livenessProbe }}
+          livenessProbe:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.mcpHttp.readinessProbe }}
+          readinessProbe:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.mcpHttp.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "tdai-memory.mcpHttp.fullname" . }}-knowledge
+  labels:
+    {{- include "tdai-memory.mcpHttp.knowledge.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.mcpHttp.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "tdai-memory.mcpHttp.knowledge.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "tdai-memory.mcpHttp.knowledge.selectorLabels" . | nindent 8 }}
+    spec:
+      {{- with .Values.podSecurityContext }}
+      securityContext:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: tdai-mcp-knowledge
+          image: {{ $image | quote }}
+          imagePullPolicy: {{ .Values.mcpHttp.image.pullPolicy }}
+          {{- with .Values.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          env:
+            - name: MCP_ROLE
+              value: knowledge
+            - name: PORT
+              value: {{ .Values.mcpHttp.service.port | quote }}
+            - name: MCP_HTTP_PATH
+              value: {{ .Values.mcpHttp.knowledge.path | quote }}
+            - name: TDAI_GATEWAY_URL
+              value: {{ $coreUrl | quote }}
+            - name: KNOWLEDGE_API_URL
+              value: {{ $ksUrl | quote }}
+            - name: TDAI_SERVICE_ID
+              value: {{ .Values.mcpHttp.serviceId | quote }}
+            - name: TDAI_TEAM_ID
+              value: {{ .Values.mcpHttp.teamId | quote }}
+            - name: TDAI_AGENT_ID
+              value: {{ .Values.mcpHttp.agentId | quote }}
+            - name: TDAI_USER_ID
+              value: {{ .Values.mcpHttp.userId | quote }}
+            - name: TDAI_GATEWAY_BEARER
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "tdai-memory.secrets.name" . }}
+                  key: gateway-api-key
+            - name: MCP_HTTP_BEARER
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "tdai-memory.secrets.name" . }}
+                  key: gateway-api-key
+            - name: TDAI_ENV_FILE
+              value: /dev/null
+          ports:
+            - name: http
+              containerPort: {{ .Values.mcpHttp.service.port }}
+              protocol: TCP
+          {{- with .Values.mcpHttp.livenessProbe }}
+          livenessProbe:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.mcpHttp.readinessProbe }}
+          readinessProbe:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.mcpHttp.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+{{- end }}
