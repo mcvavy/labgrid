@@ -41,9 +41,11 @@ hub:
   resources:
     requests:
       cpu: 100m
-      memory: 256Mi
+      memory: 512Mi
     limits:
-      memory: 1Gi
+      # CodeGraph indexing OOMs at 1Gi when a second large repo builds
+      # alongside an already-loaded graph (cg-k3t8ik8o / 2026-12-13).
+      memory: 4Gi
 
 proxy:
   enabled: true
