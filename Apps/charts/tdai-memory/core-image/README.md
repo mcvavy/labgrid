@@ -6,11 +6,11 @@ Thin overlay of the latest **stable** Memory Core image so authenticated clients
 
 | Field | Value |
 |-------|--------|
-| Image | `agentmemory/memory-core:1.0.3` (product v2.0.3) |
-| amd64 digest | `sha256:a5ad57a47540b0a1be2cb77b0bac7c47dca38c99d2db7d20f9d512c714928280` |
-| index digest | `sha256:342331d5ccdb31ce84ac1ba205aa0b1a8b16a13fe71b6a104d17d41197eb7112` |
+| Image | `agentmemory/memory-core:1.0.4` (product v2.0.4) |
+| amd64 digest | `sha256:5a1bb13b2bfc242fdf43b4cd470f97f7ab03fc7a42babed9161d7de46f332487` |
+| index digest | `sha256:8d8c72cc6eb9dd78665af65c7ca5cba8f266e54e620930e2826e078b1dd6c855` |
 
-Gateway sources match GitHub tag `v2.0.3`. Not used as base: floating `latest`, or older `1.0.1` / `1.0.2`.
+Gateway sources match GitHub tag `v2.0.4`. Not used as base: floating `latest`.
 
 ## Changed files
 
@@ -31,19 +31,16 @@ Gateway sources match GitHub tag `v2.0.3`. Not used as base: floating `latest`, 
 
 ## Local build
 
-Chart defaults use stock Docker Hub `agentmemory/memory-core:1.0.3`. Labgrid Argo uses the public GHCR overlay (see chart README + `values-overlay-upsert.yaml`).
-
 ```bash
 cd Apps/charts/tdai-memory/core-image
 docker build --platform linux/amd64 \
-  -t tdai-memory-core:scenario-upsert-overlay-20261030 \
+  -t tdai-memory-core:scenario-upsert-overlay-20261213 \
   .
-# Prefer: GitHub Actions workflow "TDAI Memory Core overlay image"
 ```
 
 Publish name:  
-`ghcr.io/mcvavy/labgrid-tdai-memory-core:scenario-upsert-20261030`
+`ghcr.io/mcvavy/labgrid-tdai-memory-core:scenario-upsert-20261213`
 
 ## Rollback
 
-Pin Core back to `ghcr.io/mcvavy/labgrid-tdai-memory-core:scenario-upsert-20260915` or stock `agentmemory/memory-core:1.0.1`. Existing PVC data stays valid for the same storage layout.
+Pin Core back to `scenario-upsert-20261030` or stock `agentmemory/memory-core:1.0.3`. Existing PVC data stays valid.
