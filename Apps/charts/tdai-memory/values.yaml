@@ -105,6 +105,8 @@ proxy:
     enabled: true
     hostnames:
       - memory-proxy.labgrid.net
+  # Base URL embedded in injected skill-bridge / memory-bridge curl templates
+  externalGatewayUrl: https://memory-proxy.labgrid.net
   forwardTimeoutMs: 600000
   logLevel: info
   resources: {}

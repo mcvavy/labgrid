@@ -42,6 +42,49 @@ spec:
               sed -e "s|__GATEWAY_API_KEY__|${GATEWAY_API_KEY}|g" \
                   -e "s|__UPSTREAM_API_KEY__|${UPSTREAM_API_KEY}|g" \
                   /config/config.yaml.tpl > /tmp/config.yaml
+              # memory-proxy 1.0.4 auth.ts calls Core /v3/meta/auth/verify without
+              # Layer-1 Bearer; Core with TDAI_GATEWAY_API_KEY set returns 401 →
+              # Proxy maps that to 502 (Cloudflare). Inject gateway Bearer at boot.
+              node <<'PATCH'
+              const fs = require("fs");
+              // 1) Core Layer-1 Bearer on auth/verify
+              {
+                const p = "/app/src/auth.ts";
+                let t = fs.readFileSync(p, "utf8");
+                if (!t.includes("GATEWAY_API_KEY")) {
+                  const from = '"x-tdai-service-id": serviceId,';
+                  const to =
+                    '"x-tdai-service-id": serviceId,\n' +
+                    '        ...(process.env.GATEWAY_API_KEY\n' +
+                    '          ? { Authorization: `Bearer ${process.env.GATEWAY_API_KEY}` }\n' +
+                    '          : {}),';
+                  if (!t.includes(from)) {
+                    console.error("auth.ts patch anchor missing");
+                    process.exit(1);
+                  }
+                  fs.writeFileSync(p, t.replace(from, to));
+                  console.log("patched auth.ts to send Core gateway Bearer");
+                } else {
+                  console.log("auth.ts already patched for gateway Bearer");
+                }
+              }
+              // 2) skill-bridge L1 must try hermes: prefix (sessions are hermes:<id>)
+              {
+                const p = "/app/src/skill/skill-bridge.ts";
+                let t = fs.readFileSync(p, "utf8");
+                const from = "[sessionId, `codebuddy:${sessionId}`, `claude-code:${sessionId}`]";
+                const to = "[sessionId, `hermes:${sessionId}`, `codebuddy:${sessionId}`, `claude-code:${sessionId}`]";
+                if (t.includes(from)) {
+                  fs.writeFileSync(p, t.replace(from, to));
+                  console.log("patched skill-bridge L1 candidates to include hermes:");
+                } else if (t.includes("`hermes:${sessionId}`")) {
+                  console.log("skill-bridge L1 already includes hermes:");
+                } else {
+                  console.error("skill-bridge L1 patch anchor missing");
+                  process.exit(1);
+                }
+              }
+              PATCH
               exec node --import tsx/esm src/index.ts --config /tmp/config.yaml
           ports:
             - name: http

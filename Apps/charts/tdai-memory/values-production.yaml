@@ -54,6 +54,7 @@ proxy:
   httpRoute:
     hostnames:
       - memory-proxy.labgrid.net
+  externalGatewayUrl: https://memory-proxy.labgrid.net
   resources:
     requests:
       cpu: 100m

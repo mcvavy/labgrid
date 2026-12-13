@@ -71,6 +71,10 @@ data:
 
     injection:
       enabled: true
+      # Public HTTPS base for skill-bridge / memory-bridge curl URLs injected into
+      # prompts. Without this, Proxy falls back to the pod ClusterIP (e.g.
+      # http://10.42.x.x:8096) which Hermes on agentbox cannot reach → hung curl.
+      externalGatewayUrl: {{ (.Values.proxy.externalGatewayUrl | default .Values.hub.remoteInstanceProxyUrl) | quote }}
       injectors:
         - skill
         - knowledge
