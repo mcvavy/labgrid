@@ -47,6 +47,10 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 {{- printf "%s-hub" (include "tdai-memory.fullname" .) }}
 {{- end }}
 
+{{- define "tdai-memory.proxy.fullname" -}}
+{{- printf "%s-proxy" (include "tdai-memory.fullname" .) }}
+{{- end }}
+
 {{- define "tdai-memory.core.labels" -}}
 {{ include "tdai-memory.labels" . }}
 app.kubernetes.io/component: core
@@ -57,6 +61,11 @@ app.kubernetes.io/component: core
 app.kubernetes.io/component: hub
 {{- end }}
 
+{{- define "tdai-memory.proxy.labels" -}}
+{{ include "tdai-memory.labels" . }}
+app.kubernetes.io/component: proxy
+{{- end }}
+
 {{- define "tdai-memory.core.selectorLabels" -}}
 {{ include "tdai-memory.selectorLabels" . }}
 app.kubernetes.io/component: core
@@ -65,6 +74,11 @@ app.kubernetes.io/component: core
 {{- define "tdai-memory.hub.selectorLabels" -}}
 {{ include "tdai-memory.selectorLabels" . }}
 app.kubernetes.io/component: hub
+{{- end }}
+
+{{- define "tdai-memory.proxy.selectorLabels" -}}
+{{ include "tdai-memory.selectorLabels" . }}
+app.kubernetes.io/component: proxy
 {{- end }}
 
 {{- define "tdai-memory.secrets.name" -}}

@@ -1,0 +1,99 @@
+{{- if .Values.proxy.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "tdai-memory.proxy.fullname" . }}
+  labels:
+    {{- include "tdai-memory.proxy.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.proxy.replicaCount }}
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "tdai-memory.proxy.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "tdai-memory.proxy.selectorLabels" . | nindent 8 }}
+      annotations:
+        checksum/proxy-config: {{ include (print $.Template.BasePath "/configmap-proxy.yaml") . | sha256sum }}
+    spec:
+      {{- with .Values.podSecurityContext }}
+      securityContext:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: memory-proxy
+          image: "{{ .Values.proxy.image.repository }}:{{ .Values.proxy.image.tag }}"
+          imagePullPolicy: {{ .Values.proxy.image.pullPolicy }}
+          {{- with .Values.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          # Image ENTRYPOINT is tini+node; replace so we can inject secrets into YAML.
+          command:
+            - /usr/bin/tini
+            - --
+            - /bin/sh
+            - -c
+            - |
+              set -eu
+              sed -e "s|__GATEWAY_API_KEY__|${GATEWAY_API_KEY}|g" \
+                  -e "s|__UPSTREAM_API_KEY__|${UPSTREAM_API_KEY}|g" \
+                  /config/config.yaml.tpl > /tmp/config.yaml
+              exec node --import tsx/esm src/index.ts --config /tmp/config.yaml
+          ports:
+            - name: http
+              containerPort: {{ .Values.proxy.service.port }}
+              protocol: TCP
+          env:
+            - name: GATEWAY_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "tdai-memory.secrets.name" . }}
+                  key: gateway-api-key
+            - name: UPSTREAM_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "tdai-memory.secrets.name" . }}
+                  key: llm-api-key
+            - name: PROXY_DB_PATH
+              value: /data/tdai-memory-proxy/proxy.db
+          volumeMounts:
+            - name: proxy-config
+              mountPath: /config
+              readOnly: true
+            - name: proxy-data
+              mountPath: /data/tdai-memory-proxy
+          {{- with .Values.proxy.livenessProbe }}
+          livenessProbe:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.proxy.readinessProbe }}
+          readinessProbe:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.proxy.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+      volumes:
+        - name: proxy-config
+          configMap:
+            name: {{ include "tdai-memory.proxy.fullname" . }}-config
+        - name: proxy-data
+          emptyDir: {}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+{{- end }}

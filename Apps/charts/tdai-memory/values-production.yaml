@@ -2,10 +2,10 @@
 
 core:
   image:
-    # Scenario upsert overlay on Core 1.0.3 (public GHCR).
-    # Rollback: scenario-upsert-20260915 or agentmemory/memory-core:1.0.1
+    # Scenario upsert overlay on Core 1.0.4 (public GHCR).
+    # Rollback: scenario-upsert-20261030 or agentmemory/memory-core:1.0.3
     repository: ghcr.io/mcvavy/labgrid-tdai-memory-core
-    tag: "scenario-upsert-20261030"
+    tag: "scenario-upsert-20261213"
     pullPolicy: IfNotPresent
   httpRoute:
     hostnames:
@@ -23,7 +23,7 @@ core:
 hub:
   image:
     repository: agentmemory/memory-hub
-    tag: "1.0.3"
+    tag: "1.0.4"
     pullPolicy: IfNotPresent
   panel:
     httpRoute:
@@ -34,7 +34,7 @@ hub:
       hostnames:
         - memory-ks.labgrid.net
     publicBaseUrl: https://memory-ks.labgrid.net/v3
-  remoteInstanceProxyUrl: https://memory.labgrid.net
+  remoteInstanceProxyUrl: https://memory-proxy.labgrid.net
   persistentVolumeClaim:
     size: 10Gi
     storageClassName: synology-iscsi-delete
@@ -44,6 +44,22 @@ hub:
       memory: 256Mi
     limits:
       memory: 1Gi
+
+proxy:
+  enabled: true
+  image:
+    repository: agentmemory/memory-proxy
+    tag: "1.0.4"
+    pullPolicy: IfNotPresent
+  httpRoute:
+    hostnames:
+      - memory-proxy.labgrid.net
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 1536Mi
 
 llm:
   mode: custom

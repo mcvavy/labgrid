@@ -1,9 +1,9 @@
 apiVersion: v2
 name: tdai-memory
-description: TencentDB Agent Memory (Memory Core + Memory Hub) for Labgrid
+description: TencentDB Agent Memory (Memory Core + Memory Hub + Memory Proxy) for Labgrid
 type: application
-version: 0.2.1
-appVersion: "1.0.1"
+version: 0.3.0
+appVersion: "1.0.4"
 maintainers:
   - name: LabGrid Labs
     email: admin@labgrid.net
