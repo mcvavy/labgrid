@@ -52,12 +52,12 @@ resource "argocd_application_set" "production" {
         ignore_difference {
           group              = "actions.github.com"
           kind               = "AutoscalingRunnerSet"
-          jqpath_expressions = [".metadata.annotations", ".metadata.labels", ".status"]
+          jq_path_expressions = [".metadata.annotations", ".metadata.labels", ".status"]
         }
         ignore_difference {
           group              = "external-secrets.io"
           kind               = "ExternalSecret"
-          jqpath_expressions = [".metadata.annotations", ".status"]
+          jq_path_expressions = [".metadata.annotations", ".status"]
         }
       }
     }
