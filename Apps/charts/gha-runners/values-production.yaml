@@ -19,7 +19,9 @@ gha-runner-scale-set:
   # Pre-defined Secret name created by ExternalSecret (sync-wave -1).
   githubConfigSecret: github-arc-app
   runnerScaleSetName: labgrid
-  minRunners: 0
+  # Keep one warm runner so chained labgrid jobs (e.g. resolve → publish) do not
+  # race ARC scale-from-zero and sit queued with listener assigned job=0.
+  minRunners: 1
   maxRunners: 4
   controllerServiceAccount:
     namespace: arc-system
