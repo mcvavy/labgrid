@@ -19,7 +19,8 @@ gha-runner-scale-set:
   githubConfigUrl: https://github.com/tranz-r
   githubConfigSecret: github-arc-app
   runnerScaleSetName: labgrid
-  minRunners: 0
+  # Keep one warm runner so chained labgrid jobs do not race ARC scale-from-zero.
+  minRunners: 1
   maxRunners: 4
   controllerServiceAccount:
     namespace: arc-system
