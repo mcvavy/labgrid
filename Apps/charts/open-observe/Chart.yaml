@@ -1,0 +1,14 @@
+apiVersion: v2
+name: open-observe
+description: >
+  OpenObserve standalone (logs, metrics, traces, dashboards) for Labgrid —
+  single-binary local mode as a simpler alternative to the LGTM stack.
+type: application
+version: 0.1.0
+appVersion: "v1.1.2"
+maintainers:
+  - name: LabGrid Labs
+dependencies:
+  - name: openobserve-standalone
+    version: 1.1.15
+    repository: https://charts.openobserve.ai

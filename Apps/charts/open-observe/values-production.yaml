@@ -1,0 +1,96 @@
+# Production OpenObserve for labgrid (Argo app: open-observe → namespace open-observe-system).
+# Helm release name must be "open-observe" (ApplicationSet path basename).
+#
+# Before first sync, create these Azure Key Vault secrets (ClusterSecretStore azure-kv-cluster-store):
+#   - labgrid-openobserve-root-email
+#   - labgrid-openobserve-root-password
+#   - labgrid-openobserve-report-server-secret  (long random string; rotate by updating AKV)
+#
+# DNS (production UI):
+#   observe.labgrid.net → Gateway VIP 192.168.1.205 (labgrid-gateway *.labgrid.net / labgrid-wildcard-tls)
+#   Same edge path as git.labgrid.net / automata.labgrid.net (not ingress-nginx .204).
+
+openobserveCredentials:
+  enabled: true
+  name: openobserve-credentials
+  refreshInterval: "1h"
+  target: labgrid-openobserve-credentials
+  secretStoreRef:
+    name: azure-kv-cluster-store
+    kind: ClusterSecretStore
+  data:
+    - secretKey: ZO_ROOT_USER_EMAIL
+      remoteRef:
+        key: labgrid-openobserve-root-email
+    - secretKey: ZO_ROOT_USER_PASSWORD
+      remoteRef:
+        key: labgrid-openobserve-root-password
+    - secretKey: ZO_REPORT_SERVER_SECRET
+      remoteRef:
+        key: labgrid-openobserve-report-server-secret
+
+gateway:
+  name: labgrid-gateway
+  namespace: nginx-gateway
+  sectionNames:
+    - http
+    - https
+
+httpRoute:
+  enabled: true
+  hostnames:
+    - observe.labgrid.net
+  path:
+    type: PathPrefix
+    value: /
+  serviceName: open-observe-openobserve-standalone
+  servicePort: 5080
+
+openobserve-standalone:
+  auth:
+    # Credentials come from ExternalSecret → labgrid-openobserve-credentials
+    ZO_ROOT_USER_EMAIL: ""
+    ZO_ROOT_USER_PASSWORD: ""
+    ZO_ROOT_USER_TOKEN: ""
+    existingRootUserSecret:
+      name: labgrid-openobserve-credentials
+      emailKey: ZO_ROOT_USER_EMAIL
+      passwordKey: ZO_ROOT_USER_PASSWORD
+
+  reportServerSecret:
+    existingSecret: labgrid-openobserve-credentials
+
+  config:
+    ZO_LOCAL_MODE: "true"
+    ZO_LOCAL_MODE_STORAGE: "disk"
+    ZO_TELEMETRY: "false"
+    ZO_COMPACT_DATA_RETENTION_DAYS: "14"
+    ZO_WEB_URL: "https://observe.labgrid.net"
+
+  persistence:
+    enabled: true
+    size: 50Gi
+    storageClass: synology-iscsi-delete-wffc
+    accessModes:
+      - ReadWriteOnce
+
+  service:
+    type: ClusterIP
+
+  # Use umbrella HTTPRoute on labgrid-gateway (not ingress-nginx / not upstream Envoy gateway).
+  ingress:
+    enabled: false
+
+  gateway:
+    enabled: false
+
+  minio:
+    enabled: false
+
+  resources:
+    requests:
+      cpu: 250m
+      memory: 1Gi
+    limits:
+      cpu: "2"
+      memory: 4Gi

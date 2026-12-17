@@ -1,0 +1,86 @@
+# Default / local overrides. Argo production uses values-production.yaml.
+
+openobserveCredentials:
+  enabled: false
+  name: openobserve-credentials
+  refreshInterval: "1h"
+  target: labgrid-openobserve-credentials
+  secretStoreRef:
+    name: azure-kv-cluster-store
+    kind: ClusterSecretStore
+  data:
+    - secretKey: ZO_ROOT_USER_EMAIL
+      remoteRef:
+        key: labgrid-openobserve-root-email
+    - secretKey: ZO_ROOT_USER_PASSWORD
+      remoteRef:
+        key: labgrid-openobserve-root-password
+    - secretKey: ZO_REPORT_SERVER_SECRET
+      remoteRef:
+        key: labgrid-openobserve-report-server-secret
+
+# Gateway API (same pattern as n8n / forgejo — labgrid-gateway *.labgrid.net)
+gateway:
+  name: labgrid-gateway
+  namespace: nginx-gateway
+  sectionNames:
+    - http
+    - https
+
+httpRoute:
+  enabled: false
+  hostnames: []
+  path:
+    type: PathPrefix
+    value: /
+  # Defaults to {{ .Release.Name }}-openobserve-standalone:5080
+  serviceName: ""
+  servicePort: 5080
+
+# Upstream chart values (dependency name = openobserve-standalone)
+openobserve-standalone:
+  auth:
+    ZO_ROOT_USER_EMAIL: "root@example.com"
+    ZO_ROOT_USER_PASSWORD: "Complexpass#123"
+    ZO_ROOT_USER_TOKEN: ""
+    existingRootUserSecret:
+      name: ""
+      emailKey: ZO_ROOT_USER_EMAIL
+      passwordKey: ZO_ROOT_USER_PASSWORD
+
+  # Prefer an existing Secret under Argo (avoids helm lookup / restart loops).
+  reportServerSecret:
+    existingSecret: ""
+
+  config:
+    ZO_LOCAL_MODE: "true"
+    ZO_LOCAL_MODE_STORAGE: "disk"
+    ZO_TELEMETRY: "false"
+    ZO_COMPACT_DATA_RETENTION_DAYS: "14"
+
+  persistence:
+    enabled: true
+    size: 20Gi
+    storageClass: ""
+    accessModes:
+      - ReadWriteOnce
+
+  service:
+    type: ClusterIP
+
+  ingress:
+    enabled: false
+
+  gateway:
+    enabled: false
+
+  minio:
+    enabled: false
+
+  resources:
+    requests:
+      cpu: 200m
+      memory: 512Mi
+    limits:
+      cpu: "2"
+      memory: 2Gi
