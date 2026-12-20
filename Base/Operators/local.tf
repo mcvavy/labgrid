@@ -37,6 +37,13 @@ locals {
     chart         = "rabbitmq-cluster-operator"
   }
 
+  opentelemetryOperatorSettings = {
+    name          = "opentelemetry-operator"
+    namespace     = "opentelemetry-operator-system"
+    chart_version = "0.132.0"
+    repository    = "https://open-telemetry.github.io/opentelemetry-helm-charts"
+  }
+
   # Pins match Hetzner (NGF 2.5.0 → Gateway API v1.5.1).
   # Labgrid also installs experimental TCPRoute CRD for Forgejo SSH.
   nginxGatewayFabricSettings = {

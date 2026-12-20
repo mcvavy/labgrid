@@ -2,5 +2,8 @@ dependencies:
 - name: openobserve-standalone
   repository: https://charts.openobserve.ai
   version: 1.1.15
-digest: sha256:5c4fe000f66a9980e9cb2b2d9a3b25b7d4e712130d669afba5590b77f23b4bb0
-generated: "2026-12-17T18:26:01.936177278Z"
+- name: openobserve-collector
+  repository: https://charts.openobserve.ai
+  version: 0.11.0
+digest: sha256:9257ec71f76d43ea9c51ee125b66dc5a873d79ecca53997eb377f179298551d1
+generated: "2026-12-20T08:15:37.164247785Z"

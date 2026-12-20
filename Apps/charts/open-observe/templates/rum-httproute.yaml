@@ -1,0 +1,38 @@
+{{- if .Values.rumHttpRoute.enabled }}
+{{- $g := .Values.rumHttpRoute.gateway | default .Values.gateway }}
+{{- $sectionNames := default (list "http-tranzrmoves" "https-tranzrmoves") .Values.rumHttpRoute.sectionNames }}
+{{- $svc := .Values.rumHttpRoute.serviceName | default (printf "%s-openobserve-standalone" .Release.Name) }}
+{{- $port := .Values.rumHttpRoute.servicePort | default 5080 }}
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: {{ printf "%s-rum" (include "open-observe.fullname" .) }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app.kubernetes.io/name: {{ .Chart.Name | quote }}
+    app.kubernetes.io/instance: {{ .Release.Name | quote }}
+    app.kubernetes.io/component: rum
+  {{- with .Values.rumHttpRoute.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  parentRefs:
+{{- range $sectionNames }}
+    - name: {{ $g.name | quote }}
+      namespace: {{ $g.namespace | quote }}
+      sectionName: {{ . | quote }}
+{{- end }}
+  hostnames:
+{{- range .Values.rumHttpRoute.hostnames }}
+    - {{ . | quote }}
+{{- end }}
+  rules:
+    - matches:
+        - path:
+            type: {{ .Values.rumHttpRoute.path.type | default "PathPrefix" }}
+            value: {{ .Values.rumHttpRoute.path.value | default "/rum/v1/default" | quote }}
+      backendRefs:
+        - name: {{ $svc | quote }}
+          port: {{ $port }}
+{{- end }}

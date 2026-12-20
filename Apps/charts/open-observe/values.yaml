@@ -18,6 +18,9 @@ openobserveCredentials:
     - secretKey: ZO_REPORT_SERVER_SECRET
       remoteRef:
         key: labgrid-openobserve-report-server-secret
+    - secretKey: OO_INGEST_AUTH
+      remoteRef:
+        key: openobserve-ingest-auth
 
 # Gateway API (same pattern as n8n / forgejo — labgrid-gateway *.labgrid.net)
 gateway:
@@ -34,6 +37,22 @@ httpRoute:
     type: PathPrefix
     value: /
   # Defaults to {{ .Release.Name }}-openobserve-standalone:5080
+  serviceName: ""
+  servicePort: 5080
+
+# Public path-scoped RUM HTTPRoute (Drivers PWA — strictly /rum/v1/default only).
+rumHttpRoute:
+  enabled: false
+  hostnames: []
+  gateway:
+    name: labgrid-gateway
+    namespace: nginx-gateway
+  sectionNames:
+    - http-tranzrmoves
+    - https-tranzrmoves
+  path:
+    type: PathPrefix
+    value: /rum/v1/default
   serviceName: ""
   servicePort: 5080
 
