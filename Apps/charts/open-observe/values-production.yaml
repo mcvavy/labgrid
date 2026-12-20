@@ -84,7 +84,7 @@ openobserve-standalone:
     ZO_LOCAL_MODE: "true"
     ZO_LOCAL_MODE_STORAGE: "disk"
     ZO_TELEMETRY: "false"
-    ZO_COMPACT_DATA_RETENTION_DAYS: "14"
+    ZO_COMPACT_DATA_RETENTION_DAYS: "7"
     ZO_WEB_URL: "https://observe.labgrid.net"
     ZO_CORS_ALLOWED_ORIGINS: "https://drivers.tranzrmoves.com,http://localhost:3005"
 
@@ -117,12 +117,12 @@ openobserve-standalone:
       memory: 4Gi
 
 # Official OpenObserve Collector (managed by opentelemetry-operator in Base/Operators).
-# Replaces Grafana Alloy + Loki/Tempo/Prometheus pipelines and powers K8s Explorer.
+# Scoped strictly to Tranzzer application telemetry (tranzr-moves-staging pod logs + OTLP logs/metrics/traces).
 openobserve-collector:
   k8sCluster: "labgrid"
 
   kube-state-metrics:
-    enabled: true
+    enabled: false
 
   exporters:
     otlphttp/openobserve:
@@ -151,26 +151,15 @@ openobserve-collector:
         memory: 1Gi
     receivers:
       filelog/std:
+        include:
+          - /var/log/pods/tranzr-moves-staging_*/*/*.log
         exclude:
           - /var/log/pods/*/otel-collector/*.log
           - /var/log/pods/*/otc-container/*.log
           - /var/log/pods/*/openobserve-ingester/*.log
-          - /var/log/pods/kube-system_*/*/*.log
-          - /var/log/pods/kube-public_*/*/*.log
-          - /var/log/pods/kube-node-lease_*/*/*.log
-          - /var/log/pods/monitoring-system_*/*/*.log
-          - /var/log/pods/prometheus-system_*/*/*.log
-          - /var/log/pods/open-observe-system_*/*/*.log
-          - /var/log/pods/opentelemetry-operator-system_*/*/*.log
-          - /var/log/pods/argocd_*/*/*.log
-          - /var/log/pods/cert-manager_*/*/*.log
-          - /var/log/pods/external-secrets_*/*/*.log
-          - /var/log/pods/metallb-system_*/*/*.log
-          - /var/log/pods/ingress-nginx_*/*/*.log
-          - /var/log/pods/synology-csi_*/*/*.log
-          - /var/log/pods/traefik_*/*/*.log
-          - /var/log/pods/cnpg-system_*/*/*.log
-          - /var/log/pods/dapr-system_*/*/*.log
+    service:
+      pipelines:
+        metrics: null
 
   gateway:
     enabled: true
@@ -190,7 +179,13 @@ openobserve-collector:
         memory: 2Gi
     service:
       pipelines:
+        logs/k8s_events: null
+        metrics/k8s_cluster: null
         logs:
+          receivers: [otlp]
+          processors: [memory_limiter, resourcedetection, attributes, k8sattributes, batch]
+          exporters: [otlphttp/openobserve]
+        metrics:
           receivers: [otlp]
           processors: [memory_limiter, resourcedetection, attributes, k8sattributes, batch]
           exporters: [otlphttp/openobserve]
