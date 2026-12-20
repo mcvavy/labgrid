@@ -6,8 +6,10 @@
 ################################################################################
 
 locals {
-  gateway_api_crd_standard_base     = "https://raw.githubusercontent.com/kubernetes-sigs/gateway-api/${local.nginxGatewayFabricSettings.gateway_api_version}/config/crd/standard"
-  gateway_api_crd_experimental_base = "https://raw.githubusercontent.com/kubernetes-sigs/gateway-api/${local.nginxGatewayFabricSettings.gateway_api_version}/config/crd/experimental"
+  gateway_api_crd_standard_base = "https://raw.githubusercontent.com/kubernetes-sigs/gateway-api/${local.nginxGatewayFabricSettings.gateway_api_version}/config/crd/standard"
+  # TCPRoute graduated to the standard channel in Gateway API v1.7.0; keep the
+  # existing resource address so Terraform updates in place instead of deleting the CRD.
+  gateway_api_crd_experimental_base = local.gateway_api_crd_standard_base
   gateway_api_crd_files = [
     "gateway.networking.k8s.io_backendtlspolicies.yaml",
     "gateway.networking.k8s.io_gatewayclasses.yaml",
