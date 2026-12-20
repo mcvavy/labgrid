@@ -44,10 +44,10 @@ locals {
     repository    = "https://open-telemetry.github.io/opentelemetry-helm-charts"
   }
 
-  # Pins match Hetzner (NGF 2.5.0 → Gateway API v1.5.1).
+  # Labgrid has Gateway API v1.7.0 CRDs installed (safe-upgrades VAP blocks < v1.7.0).
   # Labgrid also installs experimental TCPRoute CRD for Forgejo SSH.
   nginxGatewayFabricSettings = {
     version             = "2.5.0"
-    gateway_api_version = "v1.5.1"
+    gateway_api_version = "v1.7.0"
   }
 }
