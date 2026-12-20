@@ -71,13 +71,6 @@ locals {
     repository    = "https://helm.runix.net"
   }
 
-  prometheusSettings = {
-    name          = "kube-prometheus-stack"
-    namespace     = "prometheus-system"
-    chart_version = "70.3.0"
-    repository    = "https://prometheus-community.github.io/helm-charts"
-  }
-
   # Match Hetzner NGF pin (Gateway API CRDs installed in Base/Operators).
   # NGF 2.x provisions one LoadBalancer Service per Gateway — keep a single
   # labgrid-gateway on .205 and add extra listeners for other wildcards.
