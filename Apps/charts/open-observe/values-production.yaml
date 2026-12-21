@@ -49,7 +49,7 @@ httpRoute:
   serviceName: open-observe-openobserve-standalone
   servicePort: 5080
 
-# Public path-scoped RUM HTTPRoute (Drivers PWA staging — never exposes UI/admin).
+# Public path-scoped RUM HTTPRoute (all 5 Tranzzer staging portals — never exposes UI/admin).
 rumHttpRoute:
   enabled: true
   hostnames:
@@ -86,7 +86,10 @@ openobserve-standalone:
     ZO_TELEMETRY: "false"
     ZO_COMPACT_DATA_RETENTION_DAYS: "7"
     ZO_WEB_URL: "https://observe.labgrid.net"
-    ZO_CORS_ALLOWED_ORIGINS: "https://drivers.tranzrmoves.com,http://localhost:3005"
+
+  extraEnv:
+    - name: ZO_CORS_ALLOWED_ORIGINS
+      value: "https://tranzrmoves.com,https://www.tranzrmoves.com,https://app.tranzrmoves.com,https://portal.tranzrmoves.com,https://admin.tranzrmoves.com,https://drivers.tranzrmoves.com,https://track.tranzrmoves.com,http://localhost:3000,http://localhost:3002,http://localhost:3003,http://localhost:3004,http://localhost:3005"
 
   persistence:
     enabled: true
@@ -157,6 +160,12 @@ openobserve-collector:
           - /var/log/pods/*/otel-collector/*.log
           - /var/log/pods/*/otc-container/*.log
           - /var/log/pods/*/openobserve-ingester/*.log
+          # Deduplicate: .NET services export structured OTLP logs (with trace_id/span_id) directly to gateway:4317.
+          # Keep filelog/std active for non-OTLP pods (phonon, vroom, chatwoot, redis, postgres, migration jobs).
+          - /var/log/pods/tranzr-moves-staging_*/tranzr-service/*.log
+          - /var/log/pods/tranzr-moves-staging_*/tranzr-gateway/*.log
+          - /var/log/pods/tranzr-moves-staging_*/worker/*.log
+          - /var/log/pods/tranzr-moves-staging_*/notifications/*.log
     service:
       pipelines:
         metrics: null
