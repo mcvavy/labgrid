@@ -67,7 +67,7 @@ locals {
   pgAdminSettings = {
     name          = "pgadmin4"
     namespace     = "pg-admin-system"
-    chart_version = "1.35.0"
+    chart_version = "1.72.0"
     repository    = "https://helm.runix.net"
   }
 
