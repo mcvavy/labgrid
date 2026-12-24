@@ -1,0 +1,20 @@
+{{- if .Values.tcpRoute.enabled }}
+apiVersion: gateway.networking.k8s.io/v1
+kind: TCPRoute
+metadata:
+  name: {{ .Values.tcpRoute.name | default "forgejo-ssh" }}
+  labels:
+    app.kubernetes.io/name: forgejo
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/managed-by: {{ .Release.Service }}
+spec:
+  parentRefs:
+    {{- toYaml .Values.tcpRoute.parentRefs | nindent 4 }}
+  rules:
+    - backendRefs:
+        - group: ""
+          kind: Service
+          name: {{ .Values.tcpRoute.serviceName | default "forgejo-ssh" }}
+          port: {{ .Values.tcpRoute.servicePort | default 22 }}
+          weight: 1
+{{- end }}

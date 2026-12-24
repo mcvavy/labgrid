@@ -22,6 +22,18 @@ redis:
   port: "6379"
   remotePasswordKey: platform-redis-password
 
+tcpRoute:
+  enabled: true
+  name: forgejo-ssh
+  serviceName: forgejo-ssh
+  servicePort: 22
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: labgrid-gateway
+      namespace: nginx-gateway
+      sectionName: forgejo-ssh
+
 # Subchart: oci://code.forgejo.org/forgejo-helm/forgejo
 forgejo:
   persistence:
@@ -50,12 +62,10 @@ forgejo:
         type: PathPrefix
         value: /
 
+  # Upstream chart renders TCPRoute as gateway.networking.k8s.io/v1alpha2, which
+  # the cluster CRD no longer serves (v1 only). Managed via templates/tcproute.yaml.
   tcpRoute:
-    enabled: true
-    parentRefs:
-      - name: labgrid-gateway
-        namespace: nginx-gateway
-        sectionName: forgejo-ssh
+    enabled: false
 
   service:
     ssh:
